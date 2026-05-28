@@ -26,6 +26,10 @@ PassGen is a lightweight web app for generating strong, customizable passwords.
 
 ## How to Use
 
+You can also use PassGen directly on GitHub Pages:
+
+- https://ytmknd.github.io/PassGen/
+
 1. Open `index.html` in your browser.
 2. Set the password length.
 3. Choose the character sets you want to include.
