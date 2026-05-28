@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PassGen | Password Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700;800&family=Outfit:wght@500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app-shell">
+    <section class="card">
+      <header class="hero">
+        <p class="eyebrow">PASSGEN</p>
+        <h1 id="heroTitle">Password Generator</h1>
+        <p id="heroSub" class="sub">Create strong passwords by selecting character types and length.</p>
+      </header>
+
+      <section class="output-wrap" aria-live="polite">
+        <label id="outputLabel" for="passwordOutput">Generated Password</label>
+        <div class="output-row">
+          <input id="passwordOutput" class="password-output" type="text" readonly placeholder="Your password will appear here" />
+          <button id="copyBtn" class="btn ghost" type="button">Copy</button>
+        </div>
+        <div class="output-meta">
+          <p id="strengthLabel" class="strength neutral">Strength: Not generated</p>
+          <p id="message" class="message" role="status"></p>
+        </div>
+      </section>
+
+      <section class="controls">
+        <div class="control-group length-group">
+          <label id="lengthLabel" for="lengthRange">Length</label>
+          <div class="length-controls">
+            <input id="lengthRange" type="range" min="6" max="64" value="16" />
+            <input id="lengthNumber" type="number" min="6" max="64" value="16" />
+          </div>
+        </div>
+
+        <fieldset class="control-group charset-group">
+          <legend id="charsetLegend">Character Types</legend>
+          <label><input type="checkbox" id="optUpper" checked /> <span id="optUpperLabel">Uppercase (A-Z)</span></label>
+          <label><input type="checkbox" id="optLower" checked /> <span id="optLowerLabel">Lowercase (a-z)</span></label>
+          <label><input type="checkbox" id="optNumber" checked /> <span id="optNumberLabel">Numbers (0-9)</span></label>
+          <label><input type="checkbox" id="optSymbol" checked /> <span id="optSymbolLabel">Symbols (!@#$...)</span></label>
+        </fieldset>
+
+        <div class="control-group">
+          <label><input type="checkbox" id="optExcludeSimilar" /> <span id="optExcludeSimilarLabel">Exclude similar characters (0/O, 1/l/I)</span></label>
+        </div>
+
+        <div class="actions">
+          <button id="generateBtn" class="btn primary" type="button">Generate</button>
+          <button id="regenerateBtn" class="btn secondary" type="button">Regenerate</button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
