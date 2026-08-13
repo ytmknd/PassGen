@@ -280,6 +280,12 @@ lengthNumber.addEventListener("input", () => {
   lengthRange.value = String(clampLength(lengthNumber.value));
 });
 
+optUrlSafe.addEventListener("change", () => {
+  if (optUrlSafe.checked) {
+    optSymbol.checked = true;
+  }
+});
+
 generateBtn.addEventListener("click", generatePassword);
 regenerateBtn.addEventListener("click", generatePassword);
 copyBtn.addEventListener("click", copyPassword);
