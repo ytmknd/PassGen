@@ -11,6 +11,7 @@ const optUpper = document.getElementById("optUpper");
 const optLower = document.getElementById("optLower");
 const optNumber = document.getElementById("optNumber");
 const optSymbol = document.getElementById("optSymbol");
+const optUrlSafe = document.getElementById("optUrlSafe");
 const optExcludeSimilar = document.getElementById("optExcludeSimilar");
 
 const heroTitleEl = document.getElementById("heroTitle");
@@ -22,6 +23,7 @@ const optUpperLabelEl = document.getElementById("optUpperLabel");
 const optLowerLabelEl = document.getElementById("optLowerLabel");
 const optNumberLabelEl = document.getElementById("optNumberLabel");
 const optSymbolLabelEl = document.getElementById("optSymbolLabel");
+const optUrlSafeLabelEl = document.getElementById("optUrlSafeLabel");
 const optExcludeSimilarLabelEl = document.getElementById("optExcludeSimilarLabel");
 
 const CHAR_SETS = {
@@ -29,6 +31,7 @@ const CHAR_SETS = {
   lower: "abcdefghijklmnopqrstuvwxyz",
   number: "0123456789",
   symbol: "!@#$%^&*()-_=+[]{};:,.?/|~",
+  urlSafeSymbol: "-._~",
 };
 
 const SIMILAR_CHARS = /[0O1lI]/g;
@@ -47,6 +50,7 @@ const I18N = {
     optionLower: "英小文字 (a-z)",
     optionNumber: "数字 (0-9)",
     optionSymbol: "記号 (!@#$...)",
+    optionUrlSafe: "URLセーフなパスワード (記号を -._~ に限定)",
     optionExcludeSimilar: "紛らわしい文字を除外 (0/O, 1/l/I)",
     generateBtn: "生成",
     regenerateBtn: "再生成",
@@ -82,6 +86,7 @@ const I18N = {
     optionLower: "Lowercase (a-z)",
     optionNumber: "Numbers (0-9)",
     optionSymbol: "Symbols (!@#$...)",
+    optionUrlSafe: "URL-safe password (symbols limited to -._~)",
     optionExcludeSimilar: "Exclude similar characters (0/O, 1/l/I)",
     generateBtn: "Generate",
     regenerateBtn: "Regenerate",
@@ -123,6 +128,7 @@ function applyTranslations() {
   optLowerLabelEl.textContent = t.optionLower;
   optNumberLabelEl.textContent = t.optionNumber;
   optSymbolLabelEl.textContent = t.optionSymbol;
+  optUrlSafeLabelEl.textContent = t.optionUrlSafe;
   optExcludeSimilarLabelEl.textContent = t.optionExcludeSimilar;
   generateBtn.textContent = t.generateBtn;
   regenerateBtn.textContent = t.regenerateBtn;
@@ -172,7 +178,9 @@ function getEnabledPools() {
   if (optUpper.checked) pools.push(CHAR_SETS.upper);
   if (optLower.checked) pools.push(CHAR_SETS.lower);
   if (optNumber.checked) pools.push(CHAR_SETS.number);
-  if (optSymbol.checked) pools.push(CHAR_SETS.symbol);
+  if (optSymbol.checked) {
+    pools.push(optUrlSafe.checked ? CHAR_SETS.urlSafeSymbol : CHAR_SETS.symbol);
+  }
 
   if (optExcludeSimilar.checked) {
     return pools.map((pool) => pool.replace(SIMILAR_CHARS, ""));
