@@ -12,6 +12,7 @@ const optLower = document.getElementById("optLower");
 const optNumber = document.getElementById("optNumber");
 const optSymbol = document.getElementById("optSymbol");
 const optUrlSafe = document.getElementById("optUrlSafe");
+const optLetterDigits = document.getElementById("optLetterDigits");
 const optExcludeSimilar = document.getElementById("optExcludeSimilar");
 
 const heroTitleEl = document.getElementById("heroTitle");
@@ -24,6 +25,7 @@ const optLowerLabelEl = document.getElementById("optLowerLabel");
 const optNumberLabelEl = document.getElementById("optNumberLabel");
 const optSymbolLabelEl = document.getElementById("optSymbolLabel");
 const optUrlSafeLabelEl = document.getElementById("optUrlSafeLabel");
+const optLetterDigitsLabelEl = document.getElementById("optLetterDigitsLabel");
 const optExcludeSimilarLabelEl = document.getElementById("optExcludeSimilarLabel");
 
 const CHAR_SETS = {
@@ -51,6 +53,7 @@ const I18N = {
     optionNumber: "数字 (0-9)",
     optionSymbol: "記号 (!@#$...)",
     optionUrlSafe: "URLセーフなパスワード (記号を -._~ に限定)",
+    optionLetterDigits: "先頭だけ英字・残りは数字 (例: A1234567)",
     optionExcludeSimilar: "紛らわしい文字を除外 (0/O, 1/l/I)",
     generateBtn: "生成",
     regenerateBtn: "再生成",
@@ -71,6 +74,7 @@ const I18N = {
     errors: {
       noCharset: "最低1つの文字種を選択してください。",
       shortLength: "文字数は選択した文字種の数以上にしてください。",
+      noLetterCase: "英大文字または英小文字を選択してください。",
     },
   },
   en: {
@@ -87,6 +91,7 @@ const I18N = {
     optionNumber: "Numbers (0-9)",
     optionSymbol: "Symbols (!@#$...)",
     optionUrlSafe: "URL-safe password (symbols limited to -._~)",
+    optionLetterDigits: "Letter first, digits after (e.g. A1234567)",
     optionExcludeSimilar: "Exclude similar characters (0/O, 1/l/I)",
     generateBtn: "Generate",
     regenerateBtn: "Regenerate",
@@ -107,6 +112,7 @@ const I18N = {
     errors: {
       noCharset: "Select at least one character type.",
       shortLength: "Length must be at least the number of selected character types.",
+      noLetterCase: "Select uppercase and/or lowercase letters.",
     },
   },
 };
@@ -129,6 +135,7 @@ function applyTranslations() {
   optNumberLabelEl.textContent = t.optionNumber;
   optSymbolLabelEl.textContent = t.optionSymbol;
   optUrlSafeLabelEl.textContent = t.optionUrlSafe;
+  optLetterDigitsLabelEl.textContent = t.optionLetterDigits;
   optExcludeSimilarLabelEl.textContent = t.optionExcludeSimilar;
   generateBtn.textContent = t.generateBtn;
   regenerateBtn.textContent = t.regenerateBtn;
@@ -189,6 +196,27 @@ function getEnabledPools() {
   return pools;
 }
 
+function removeSimilar(pool) {
+  return optExcludeSimilar.checked ? pool.replace(SIMILAR_CHARS, "") : pool;
+}
+
+function buildLetterDigitsPassword(length) {
+  let letters = "";
+  if (optUpper.checked) letters += CHAR_SETS.upper;
+  if (optLower.checked) letters += CHAR_SETS.lower;
+  letters = removeSimilar(letters);
+  if (letters.length === 0) {
+    throw new Error(t.errors.noLetterCase);
+  }
+
+  const digits = removeSimilar(CHAR_SETS.number);
+  let result = pickRandomChar(letters);
+  while (result.length < length) {
+    result += pickRandomChar(digits);
+  }
+  return result;
+}
+
 function getStrength(length, selectedCount) {
   if (length < 10 || selectedCount <= 1) return "weak";
   if (length < 14 || selectedCount <= 2) return "medium";
@@ -203,6 +231,10 @@ function buildPassword() {
   const length = clampLength(lengthNumber.value);
   lengthRange.value = String(length);
   lengthNumber.value = String(length);
+
+  if (optLetterDigits.checked) {
+    return buildLetterDigitsPassword(length);
+  }
 
   const pools = getEnabledPools().filter((pool) => pool.length > 0);
   if (pools.length === 0) {
@@ -226,7 +258,9 @@ function buildPassword() {
 
 function renderStrength(password) {
   const length = password.length;
-  const selectedCount = [optUpper, optLower, optNumber, optSymbol].filter((x) => x.checked).length;
+  const selectedCount = optLetterDigits.checked
+    ? [optUpper, optLower].filter((x) => x.checked).length + 1
+    : [optUpper, optLower, optNumber, optSymbol].filter((x) => x.checked).length;
   const strength = getStrength(length, selectedCount);
   strengthLabel.className = `strength ${strength}`;
   strengthLabel.textContent = `${t.strengthPrefix}: ${t.strength[strength]}`;
@@ -286,10 +320,21 @@ optUrlSafe.addEventListener("change", () => {
   }
 });
 
+function syncLetterDigitsMode() {
+  // Numbers/symbols/URL-safe do not apply when the format is fixed to letter + digits.
+  const on = optLetterDigits.checked;
+  [optNumber, optSymbol, optUrlSafe].forEach((el) => {
+    el.disabled = on;
+  });
+}
+
+optLetterDigits.addEventListener("change", syncLetterDigitsMode);
+
 generateBtn.addEventListener("click", generatePassword);
 regenerateBtn.addEventListener("click", generatePassword);
 copyBtn.addEventListener("click", copyPassword);
 
 applyTranslations();
+syncLetterDigitsMode();
 renderNeutralStrength();
 generatePassword();
